@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Licenças | Viemar V2</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/main.css">
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/pdf-util.js"></script>
+    <link rel="shortcut icon" href="imagens/favicon.ico" type="image/x-icon">
+</head>
+
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="imagens/logo.png" alt="Viemar Logo">
+            </div>
+
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link active">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                        <span class="nav-text">Novo Cadastro</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="historico.html" class="nav-link">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                            </path>
+                        </svg>
+                        <span class="nav-text">Histórico</span>
+                    </a>
+                </li>
+            </nav>
+
+            <div class="theme-toggle" id="theme-btn">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="theme-icon">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.364 17.364l-.707.707M6.364 6.364l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z">
+                    </path>
+                </svg>
+                <span class="theme-text">Trocar Tema</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header>
+                <h1>Nova Licença</h1>
+                <p class="subtitle">Cadastre os acessos para um novo colaborador da Viemar Automotive.</p>
+            </header>
+
+            <form id="license-form">
+                <!-- Seção Dados Pessoais -->
+                <section class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Informações do Colaborador</h2>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="nome">Nome Completo</label>
+                            <input type="text" id="nome" placeholder="John Doe" required>
+                        </div>
+                        <div class="field">
+                            <label for="matricula">Matrícula</label>
+                            <input type="text" id="matricula" placeholder="1234" required>
+                        </div>
+                        <div class="field">
+                            <label for="setor">Setor</label>
+                            <input type="text" id="setor" placeholder="TI, Engenharia, RH...">
+                        </div>
+                        <div class="field">
+                            <label for="solicitante">Solicitante</label>
+                            <input type="text" id="solicitante" placeholder="Nome do Gestor" required>
+                        </div>
+                        <div class="field">
+                            <label for="tecnico">Técnico</label>
+                            <input type="text" id="tecnico" placeholder="Seu nome" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Seção Sistemas -->
+                <section class="glass-card">
+                    <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Sistemas e Credenciais</h2>
+                    <div class="systems-grid" id="systems-container">
+                        <!-- Redes -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">🌐</div>
+                                <strong>Usuário de Rede</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="Rede" data-field="login" placeholder="Usuário">
+                                <input type="text" data-system="Rede" data-field="senha" placeholder="Senha Temporária">
+                            </div>
+                        </div>
+                        <!-- Email -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">📧</div>
+                                <strong>E-mail Corporativo</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="email" data-system="Email" data-field="login"
+                                    placeholder="usuario@viemar.com.br">
+                                <input type="text" data-system="Email" data-field="senha"
+                                    placeholder="Senha Temporária">
+                            </div>
+                        </div>
+                        <!-- Tecnicon -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">🏢</div>
+                                <strong>Tecnicon</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="Tecnicon" data-field="login"
+                                    placeholder="Login Tecnicon">
+                                <input type="text" data-system="Tecnicon" data-field="senha"
+                                    placeholder="Senha Temporária">
+                            </div>
+                        </div>
+                        <!-- Microsoft Teams -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">💬</div>
+                                <strong>Microsoft Teams</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="Teams" data-field="login" placeholder="Usuário Teams">
+                                <input type="text" data-system="Teams" data-field="senha"
+                                    placeholder="Senha Temporária">
+                            </div>
+                        </div>
+                        <!-- Office 365 -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">📦</div>
+                                <strong>Office 365</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="Office365" data-field="login"
+                                    placeholder="Login Microsoft">
+                                <input type="text" data-system="Office365" data-field="senha"
+                                    placeholder="Senha Temporária">
+                            </div>
+                        </div>
+                        <!-- Senior / Waapi -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">👥</div>
+                                <strong>Waapi</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="Senior" data-field="login"
+                                    placeholder="CPF@viemar.com.br">
+                            </div>
+                        </div>
+                        <!-- GLPI -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">🎫</div>
+                                <strong>GLPI</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="GLPI" data-field="login" placeholder="Usuário GLPI">
+                                <input type="text" data-system="GLPI" data-field="senha" placeholder="Senha">
+                            </div>
+                        </div>
+                        <!-- VPN -->
+                        <div class="system-card">
+                            <div class="system-header">
+                                <div class="system-icon">🔒</div>
+                                <strong>VPN</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" data-system="VPN" data-field="login" placeholder="Usuário VPN">
+                                <input type="text" data-system="VPN" data-field="senha" placeholder="Senha">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <button type="reset" class="btn"
+                        style="background: rgba(0,0,0,0.05); color: var(--text-muted);">Limpar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                            </path>
+                        </svg>
+                        Gerar Licença e Salvar
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="js/server-control.js?v=2"></script>
+    <script src="js/app.js?v=2"></script>
+</body>
+
+</html>

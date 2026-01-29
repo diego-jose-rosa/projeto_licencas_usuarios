@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Licenças | Viemar V2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/pdf-util.js"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="shortcut icon" href="imagens/favicon.ico" type="image/x-icon">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-revoked {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        tr:hover {
+            background: rgba(14, 165, 233, 0.02);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="imagens/logo.png" alt="Viemar Logo">
+            </div>
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                        <span class="nav-text">Novo Cadastro</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="historico.html" class="nav-link active">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                            </path>
+                        </svg>
+                        <span class="nav-text">Histórico</span>
+                    </a>
+                </li>
+            </nav>
+            <div class="theme-toggle" id="theme-btn"><span>Trocar Tema</span></div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Histórico de Usuários</h1>
+            <p class="subtitle">Visualize e gerencie todos os acessos criados no sistema.</p>
+
+            <div class="glass-card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Matrícula</th>
+                                <th>Setor</th>
+                                <th>Solicitante</th>
+                                <th>Técnico</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usuarios-table">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/server-control.js?v=2"></script>
+    <script>
+        async function carregarUsuarios() {
+            const tbody = document.getElementById('usuarios-table');
+            try {
+                const response = await fetch('/api/usuarios');
+                const usuarios = await response.json();
+                console.log('Dados carregados:', usuarios);
+
+                tbody.innerHTML = usuarios.map(u => `
+                    <tr>
+                        <td><strong>${u.nome_completo}</strong></td>
+                        <td>${u.matricula}</td>
+                        <td>${u.setor || '-'}</td>
+                        <td>${u.solicitante || '-'}</td>
+                        <td>${u.tecnico || '-'}</td>
+                        <td>${new Date(u.data_cadastro).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td>
+                        <td><span class="badge ${u.status === 'Ativo' ? 'badge-active' : 'badge-revoked'}">${u.status}</span></td>
+                        <td style="display: flex; gap: 8px;">
+                            <button onclick='reimprimir(${JSON.stringify(u)})' class="btn" style="padding: 6px 12px; font-size: 0.7rem; background: var(--primary); color: white;">Imprimir</button>
+                            ${u.status === 'Ativo' ?
+                        `<button onclick="revogar(${u.id})" class="btn" style="padding: 6px 12px; font-size: 0.7rem; background: rgba(239, 68, 68, 0.1); color: var(--danger);">Revogar</button>`
+                        : ''}
+                            <button onclick="deletarUsuario(${u.id})" class="btn" style="padding: 6px 12px; font-size: 0.7rem; background: rgba(0, 0, 0, 0.05); color: var(--text-muted); border: 1px solid var(--border);">Deletar</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function revogar(id) {
+            if (confirm('Tem certeza que deseja revogar os acessos deste usuário?')) {
+                await fetch(`/api/usuarios/${id}/revogar`, { method: 'PATCH' });
+                carregarUsuarios();
+            }
+        }
+
+        async function deletarUsuario(id) {
+            if (confirm('⚠️ ATENÇÃO: Tem certeza que deseja DELETAR permanentemente este usuário e todos os seus dados? Esta ação não pode ser desfeita.')) {
+                try {
+                    const response = await fetch(`/api/usuarios/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (!result.excel_status) {
+                            alert('Registro removido do sistema, mas houve um problema com o Excel:\n\n' + result.excel_msg);
+                        }
+                        carregarUsuarios();
+                    } else {
+                        alert('Erro ao deletar usuário.');
+                    }
+                } catch (err) {
+                    console.error('Erro:', err);
+                }
+            }
+        }
+
+
+        function reimprimir(user) {
+            // Os sistemas no banco vêm com nomes de colunas diferentes (sistema_nome, login, senha)
+            // Nossa função gerarPDF lida com isso agora
+            gerarPDF(user.nome_completo, user.matricula, user.setor, user.sistemas);
+        }
+
+        // Theme logic replication
+        document.getElementById('theme-btn').addEventListener('click', () => {
+            const html = document.documentElement;
+            const newTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+
+        carregarUsuarios();
+    </script>
+</body>
+
+</html>
